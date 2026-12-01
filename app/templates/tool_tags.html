@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero-banner">
+  <span class="hero-eyebrow">Free Creator SEO Tool</span>
+  <h1 class="hero-title">YouTube Tag &amp; Metadata Extractor</h1>
+  <p class="hero-subtitle">Inspect hidden YouTube video tags, channel metadata, views, category, and description in one click.</p>
+</section>
+
+<section class="card">
+  <form id="tool-tags-form" novalidate>
+    <div class="label-row">
+      <label for="tool-tags-url" class="input-label">Paste a YouTube Video or Shorts URL</label>
+    </div>
+    <div class="input-group">
+      <input type="url" id="tool-tags-url" class="url-input" placeholder="https://www.youtube.com/watch?v=..." required />
+      <button type="button" class="btn-ghost paste-btn" title="Paste from clipboard">Paste</button>
+      <button type="button" class="clear-pill-btn" aria-label="Clear link" hidden>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+        <span>Clear</span>
+      </button>
+      <button type="submit" id="tool-tags-btn" class="btn-primary">Extract Tags</button>
+    </div>
+  </form>
+
+  <div id="tool-tags-error" class="state-error hidden" role="alert">
+    <span id="tool-tags-error-msg"></span>
+  </div>
+
+  <div id="tool-tags-loading" class="state-fetching hidden" role="status">
+    <div class="spinner" aria-hidden="true"></div>
+    <p style="margin: 0;">Extracting tags &amp; metadata...</p>
+  </div>
+
+  <div id="tool-tags-result" class="hidden" style="margin-top: 20px;">
+    <h2 id="tags-video-title" style="margin: 0 0 6px; font-size: 17px;"></h2>
+    <p id="tags-video-meta" style="margin: 0 0 14px; font-size: 13px; color: var(--text-muted);"></p>
+
+    <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;">
+      <strong style="font-size: 13.5px; color: var(--text-heading);">Extracted Tags (Click any tag to copy)</strong>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <button type="button" id="copy-all-tags-btn" class="btn-secondary">Copy All Tags</button>
+        <button type="button" id="copy-hashtags-btn" class="btn-secondary">Copy as Hashtags</button>
+      </div>
+    </div>
+    <div id="tags-pills-list" class="audio-format-row"></div>
+    <p id="no-tags-msg" class="hidden" style="font-size: 13px; color: var(--text-muted); margin-top: 8px;">
+      No public tags were attached to this video by the creator.
+    </p>
+  </div>
+</section>
+
+<article class="card seo-article">
+  <h2>How Does the YouTube Tag Extractor Work?</h2>
+  <p class="direct-answer">
+    SaveTube's YouTube Tag Extractor reads public video metadata directly via yt-dlp without downloading the video file. It reveals hidden keyword tags, channel name, view count, upload date, and description so creators can research topics and copy comma-separated tags or hashtags instantly.
+  </p>
+</article>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+(() => {
+  const form = document.getElementById("tool-tags-form");
+  const urlEl = document.getElementById("tool-tags-url");
+  const btn = document.getElementById("tool-tags-btn");
+  const errBox = document.getElementById("tool-tags-error");
+  const errMsg = document.getElementById("tool-tags-error-msg");
+  const loading = document.getElementById("tool-tags-loading");
+  const result = document.getElementById("tool-tags-result");
+  const titleEl = document.getElementById("tags-video-title");
+  const metaEl = document.getElementById("tags-video-meta");
+  const pillsEl = document.getElementById("tags-pills-list");
+  const noTagsEl = document.getElementById("no-tags-msg");
+  const copyAllBtn = document.getElementById("copy-all-tags-btn");
+  const copyHashtagsBtn = document.getElementById("copy-hashtags-btn");
+  let currentTags = [];
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const url = urlEl.value.trim();
+    if (!url) return;
+    errBox.classList.add("hidden");
+    result.classList.add("hidden");
+    loading.classList.remove("hidden");
+    btn.disabled = true;
+
+    try {
+      const resp = await fetch("/api/tags", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url })
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) {
+        errMsg.textContent = data.detail || "Unable to extract video tags.";
+        errBox.classList.remove("hidden");
+        return;
+      }
+
+      titleEl.textContent = data.title;
+      const viewsStr = data.view_count ? `${Number(data.view_count).toLocaleString()} views` : "Public";
+      const catStr = data.category ? ` • ${data.category}` : "";
+      metaEl.textContent = `${data.channel} • ${viewsStr} • ${data.upload_date}${catStr}`;
+      currentTags = data.tags || [];
+      pillsEl.textContent = "";
+
+      if (currentTags.length === 0) {
+        noTagsEl.classList.remove("hidden");
+        copyAllBtn.classList.add("hidden");
+        copyHashtagsBtn.classList.add("hidden");
+      } else {
+        noTagsEl.classList.add("hidden");
+        copyAllBtn.classList.remove("hidden");
+        copyHashtagsBtn.classList.remove("hidden");
+        currentTags.forEach((tag) => {
+          const chip = document.createElement("button");
+          chip.type = "button";
+          chip.className = "chip";
+          chip.textContent = tag;
+          chip.addEventListener("click", async () => {
+            await navigator.clipboard.writeText(tag).catch(() => {});
+            chip.textContent = "Copied!";
+            setTimeout(() => { chip.textContent = tag; }, 1200);
+          });
+          pillsEl.appendChild(chip);
+        });
+      }
+      result.classList.remove("hidden");
+    } catch (_err) {
+      errMsg.textContent = "Network error. Please try again.";
+      errBox.classList.remove("hidden");
+    } finally {
+      loading.classList.add("hidden");
+      btn.disabled = false;
+    }
+  });
+
+  copyAllBtn.addEventListener("click", async () => {
+    if (!currentTags.length) return;
+    await navigator.clipboard.writeText(currentTags.join(", ")).catch(() => {});
+    const prev = copyAllBtn.textContent;
+    copyAllBtn.textContent = "Copied!";
+    setTimeout(() => { copyAllBtn.textContent = prev; }, 1400);
+  });
+
+  copyHashtagsBtn.addEventListener("click", async () => {
+    if (!currentTags.length) return;
+    const hashtags = currentTags.map((t) => `#${t.replace(/\s+/g, "")}`).join(" ");
+    await navigator.clipboard.writeText(hashtags).catch(() => {});
+    const prev = copyHashtagsBtn.textContent;
+    copyHashtagsBtn.textContent = "Copied!";
+    setTimeout(() => { copyHashtagsBtn.textContent = prev; }, 1400);
+  });
+})();
+</script>
+{% endblock %}

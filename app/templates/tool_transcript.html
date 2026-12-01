@@ -1,0 +1,202 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero-banner">
+  <span class="hero-eyebrow">Clean Subtitles &amp; Captions</span>
+  <h1 class="hero-title">YouTube Transcript &amp; Subtitle Downloader</h1>
+  <p class="hero-subtitle">Extract searchable plain-text transcripts, timestamped text, or timed .SRT subtitles in English, Hindi, and more.</p>
+</section>
+
+<section class="card">
+  <form id="tool-tr-form" novalidate>
+    <div class="label-row">
+      <label for="tool-tr-url" class="input-label">Paste a YouTube Video URL</label>
+    </div>
+    <div class="input-group">
+      <input type="url" id="tool-tr-url" class="url-input" placeholder="https://www.youtube.com/watch?v=..." required />
+      <button type="button" class="btn-ghost paste-btn" title="Paste from clipboard">Paste</button>
+      <button type="button" class="clear-pill-btn" aria-label="Clear link" hidden>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+        <span>Clear</span>
+      </button>
+      <select id="tool-tr-lang" class="trim-input" style="min-height: 40px; max-width: 130px;">
+        <option value="en">English</option>
+        <option value="hi">Hindi</option>
+        <option value="es">Spanish</option>
+        <option value="fr">French</option>
+      </select>
+      <button type="submit" id="tool-tr-btn" class="btn-primary">Get Transcript</button>
+    </div>
+  </form>
+
+  <div id="tool-tr-error" class="state-error hidden" role="alert">
+    <span id="tool-tr-error-msg"></span>
+  </div>
+
+  <div id="tool-tr-loading" class="state-fetching hidden" role="status">
+    <div class="spinner" aria-hidden="true"></div>
+    <p style="margin: 0;">Fetching captions &amp; formatting transcript...</p>
+  </div>
+
+  <div id="tool-tr-result" class="hidden" style="margin-top: 20px;">
+    <h2 id="tr-title" style="margin: 0 0 10px; font-size: 17px;"></h2>
+    <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+      <button type="button" id="toggle-ts-btn" class="pill-tab active">Clean Text</button>
+      <button type="button" id="toggle-ts-on-btn" class="pill-tab">Timestamped</button>
+      <button type="button" id="copy-clean-tr-btn" class="btn-primary">Copy Clean Text</button>
+      <button type="button" id="dl-txt-btn" class="btn-secondary">Download .TXT</button>
+      <button type="button" id="dl-srt-btn" class="btn-secondary">Download .SRT</button>
+    </div>
+    <input type="search" id="tr-search" class="trim-input" style="width: 100%; margin-top: 12px;" placeholder="Search inside transcript..." />
+    <textarea id="tr-preview" class="transcript-box" readonly></textarea>
+  </div>
+</section>
+
+<article class="card seo-article">
+  <h2>How Does the YouTube Transcript Downloader Work?</h2>
+  <p class="direct-answer">
+    SaveTube fetches both creator-uploaded subtitles and automatic YouTube captions using yt-dlp in memory without downloading the video. It strips WebVTT tags and duplicates to produce clean plain text, timestamped notes, and properly numbered .SRT subtitle files.
+  </p>
+</article>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+(() => {
+  const form = document.getElementById("tool-tr-form");
+  const urlEl = document.getElementById("tool-tr-url");
+  const langEl = document.getElementById("tool-tr-lang");
+  const btn = document.getElementById("tool-tr-btn");
+  const errBox = document.getElementById("tool-tr-error");
+  const errMsg = document.getElementById("tool-tr-error-msg");
+  const loading = document.getElementById("tool-tr-loading");
+  const result = document.getElementById("tool-tr-result");
+  const titleEl = document.getElementById("tr-title");
+  const previewEl = document.getElementById("tr-preview");
+  const searchEl = document.getElementById("tr-search");
+  const copyBtn = document.getElementById("copy-clean-tr-btn");
+  const dlTxtBtn = document.getElementById("dl-txt-btn");
+  const dlSrtBtn = document.getElementById("dl-srt-btn");
+  const toggleCleanBtn = document.getElementById("toggle-ts-btn");
+  const toggleTsBtn = document.getElementById("toggle-ts-on-btn");
+
+  let fullCleanText = "";
+  let fullTimestampedText = "";
+  let fullSrtText = "";
+  let showTimestamps = false;
+  let currentTitle = "transcript";
+
+  function getActiveText() {
+    return showTimestamps ? (fullTimestampedText || fullCleanText) : fullCleanText;
+  }
+
+  function renderPreview() {
+    const base = getActiveText();
+    const q = searchEl.value.trim().toLowerCase();
+    previewEl.value = q
+      ? base.split("\n").filter((l) => l.toLowerCase().includes(q)).join("\n")
+      : base;
+  }
+
+  function saveTextFile(filename, text) {
+    const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  }
+
+  async function loadTranscript() {
+    const url = urlEl.value.trim();
+    if (!url) return;
+    errBox.classList.add("hidden");
+    result.classList.add("hidden");
+    loading.classList.remove("hidden");
+    btn.disabled = true;
+
+    try {
+      const resp = await fetch("/api/transcript", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url, lang: langEl.value })
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) {
+        errMsg.textContent = data.detail || "Unable to fetch transcript.";
+        errBox.classList.remove("hidden");
+        return;
+      }
+
+      if (Array.isArray(data.available_languages) && data.available_languages.length > 0) {
+        langEl.textContent = "";
+        data.available_languages.forEach((l) => {
+          const opt = document.createElement("option");
+          opt.value = l.code;
+          opt.textContent = l.name || l.code;
+          if (l.code === data.language) opt.selected = true;
+          langEl.appendChild(opt);
+        });
+      }
+
+      currentTitle = (data.title || "transcript").replace(/[<>:"/\\|?*]+/g, "").trim() || "transcript";
+      titleEl.textContent = `${data.title} (${(data.language || "en").toUpperCase()})`;
+      fullCleanText = data.clean_text || "";
+      fullTimestampedText = data.timestamped_text || fullCleanText;
+      fullSrtText = data.srt_text || "";
+      searchEl.value = "";
+      renderPreview();
+      result.classList.remove("hidden");
+    } catch (_err) {
+      errMsg.textContent = "Network error. Please try again.";
+      errBox.classList.remove("hidden");
+    } finally {
+      loading.classList.add("hidden");
+      btn.disabled = false;
+    }
+  }
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    loadTranscript();
+  });
+
+  langEl.addEventListener("change", () => {
+    if (urlEl.value.trim() && !result.classList.contains("hidden")) {
+      loadTranscript();
+    }
+  });
+
+  toggleCleanBtn.addEventListener("click", () => {
+    showTimestamps = false;
+    toggleCleanBtn.classList.add("active");
+    toggleTsBtn.classList.remove("active");
+    renderPreview();
+  });
+
+  toggleTsBtn.addEventListener("click", () => {
+    showTimestamps = true;
+    toggleTsBtn.classList.add("active");
+    toggleCleanBtn.classList.remove("active");
+    renderPreview();
+  });
+
+  searchEl.addEventListener("input", renderPreview);
+
+  copyBtn.addEventListener("click", async () => {
+    await navigator.clipboard.writeText(getActiveText()).catch(() => {});
+    const prev = copyBtn.textContent;
+    copyBtn.textContent = "Copied!";
+    setTimeout(() => { copyBtn.textContent = prev; }, 1400);
+  });
+
+  dlTxtBtn.addEventListener("click", () => saveTextFile(`${currentTitle}.txt`, getActiveText()));
+  dlSrtBtn.addEventListener("click", () => saveTextFile(`${currentTitle}.srt`, fullSrtText));
+})();
+</script>
+{% endblock %}

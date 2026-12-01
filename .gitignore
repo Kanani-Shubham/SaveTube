@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Optional browser cookies for rate-limited / login-gated public posts
+cookies.txt
+
+# Temporary media downloads (stored in OS temp dir)
+downloads/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

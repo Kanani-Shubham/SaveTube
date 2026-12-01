@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero-banner">
+  <span class="hero-eyebrow">{{ eyebrow | default("SaveTube") }}</span>
+  <h1 class="hero-title">{{ h1_title }}</h1>
+  <p class="hero-subtitle">{{ subtitle }}</p>
+</section>
+
+<article class="card seo-article">
+  {% for section in sections %}
+  <h2>{{ section.heading }}</h2>
+  <p>{{ section.body }}</p>
+  {% if section.bullets %}
+  <ul>
+    {% for item in section.bullets %}
+    <li>{{ item }}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  {% endfor %}
+</article>
+{% endblock %}

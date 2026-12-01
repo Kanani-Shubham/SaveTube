@@ -1,0 +1,675 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero-banner">
+  <span class="hero-eyebrow">{{ eyebrow | default("Clean, No-Popup Interface") }}</span>
+  <h1 class="hero-title">{{ h1_title }}</h1>
+  <p class="hero-subtitle">{{ subtitle }}</p>
+</section>
+
+<!-- Main Converter Card -->
+<section
+  class="card"
+  id="downloader-root"
+  data-default-format="{{ default_format | default('mp3') }}"
+  data-auto-expand-trim="{{ 'true' if auto_expand_trim else 'false' }}"
+  aria-label="Universal Media Downloader"
+>
+  <form id="fetch-form" novalidate>
+    <div class="label-row">
+      <label for="youtube-url" class="input-label">
+        {{ "कोई भी वीडियो या ऑडियो लिंक पेस्ट करें" if html_lang == "hi" else "Paste any media link here" }}
+      </label>
+      <span id="detected-badge" class="detected-badge hidden" aria-live="polite">
+        <span class="detected-dot" aria-hidden="true"></span>
+        <span id="detected-badge-text">Detected</span>
+      </span>
+    </div>
+
+    <div class="input-group" id="url-input-group">
+      <span class="input-link-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+          <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+        </svg>
+      </span>
+      <input
+        type="url"
+        id="youtube-url"
+        name="url"
+        class="url-input"
+        placeholder="{{ input_placeholder | default('Paste YouTube, Instagram, Facebook, Pinterest, TikTok, or X link...') }}"
+        autocomplete="off"
+        spellcheck="false"
+        required
+      />
+      <button type="button" id="paste-btn" class="btn-ghost paste-btn" title="Paste from clipboard">
+        {{ "पेस्ट" if html_lang == "hi" else "Paste" }}
+      </button>
+      <button type="button" class="clear-pill-btn" id="clear-url-btn" aria-label="Clear link" hidden>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+        <span>{{ "साफ़ करें" if html_lang == "hi" else "Clear" }}</span>
+      </button>
+      <button type="submit" id="fetch-btn" class="btn-primary">
+        {{ "डाउनलोड" if html_lang == "hi" else "Fetch" }}
+      </button>
+    </div>
+    <p id="input-inline-error" class="input-inline-error hidden" role="alert"></p>
+  </form>
+
+  <!-- Quick-Access Platforms Tray -->
+  <div class="quick-access-section">
+    <p class="quick-access-label">
+      {{ "समर्थित प्लेटफ़ॉर्म" if html_lang == "hi" else "Quick-Access Platforms" }}
+    </p>
+    <div class="platform-tray" role="list">
+      <a
+        href="/youtube-mp4-downloader"
+        class="platform-item {{ 'active' if active_platform == 'youtube' else '' }}"
+        data-platform="youtube"
+        role="listitem"
+      >
+        <span class="platform-brand-icon badge-yt">
+          <svg class="svg-yt" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M21.58 7.19a2.75 2.75 0 0 0-1.94-1.94C17.93 4.8 12 4.8 12 4.8s-5.93 0-7.64.45A2.75 2.75 0 0 0 2.42 7.19 28.6 28.6 0 0 0 2 12a28.6 28.6 0 0 0 .42 4.81 2.75 2.75 0 0 0 1.94 1.94C6.07 19.2 12 19.2 12 19.2s5.93 0 7.64-.45a2.75 2.75 0 0 0 1.94-1.94A28.6 28.6 0 0 0 22 12a28.6 28.6 0 0 0-.42-4.81z" fill="#FFFFFF"/>
+            <path d="M10 15.1V8.9L15.4 12 10 15.1z" fill="#FF0000"/>
+          </svg>
+        </span>
+        <span class="platform-name">YouTube</span>
+      </a>
+
+      <a
+        href="/tiktok-video-downloader"
+        class="platform-item {{ 'active' if active_platform == 'tiktok' else '' }}"
+        data-platform="tiktok"
+        role="listitem"
+      >
+        <span class="platform-brand-icon badge-tt">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M16.6 6.2a4.3 4.3 0 0 1-2.5-2.9h-2.6v11a2.4 2.4 0 1 1-1.6-2.2V9.4a5.1 5.1 0 1 0 4.3 5V8.7a6.9 6.9 0 0 0 4 1.3V7.3a4.3 4.3 0 0 1-1.6-1.1z" transform="translate(-0.7 -0.6)" fill="#25F4EE"/>
+            <path d="M16.6 6.2a4.3 4.3 0 0 1-2.5-2.9h-2.6v11a2.4 2.4 0 1 1-1.6-2.2V9.4a5.1 5.1 0 1 0 4.3 5V8.7a6.9 6.9 0 0 0 4 1.3V7.3a4.3 4.3 0 0 1-1.6-1.1z" transform="translate(0.7 0.6)" fill="#FE2C55"/>
+            <path d="M16.6 6.2a4.3 4.3 0 0 1-2.5-2.9h-2.6v11a2.4 2.4 0 1 1-1.6-2.2V9.4a5.1 5.1 0 1 0 4.3 5V8.7a6.9 6.9 0 0 0 4 1.3V7.3a4.3 4.3 0 0 1-1.6-1.1z" fill="#FFFFFF"/>
+          </svg>
+        </span>
+        <span class="platform-name">TikTok</span>
+      </a>
+
+      <a
+        href="/instagram-video-downloader"
+        class="platform-item {{ 'active' if active_platform == 'instagram' else '' }}"
+        data-platform="instagram"
+        role="listitem"
+      >
+        <span class="platform-brand-icon badge-ig">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke="#FFFFFF" stroke-width="2"/>
+            <circle cx="12" cy="12" r="4" fill="none" stroke="#FFFFFF" stroke-width="2"/>
+            <circle cx="17.2" cy="6.8" r="1.2" fill="#FFFFFF"/>
+          </svg>
+        </span>
+        <span class="platform-name">Instagram</span>
+      </a>
+
+      <a
+        href="/facebook-video-downloader"
+        class="platform-item {{ 'active' if active_platform == 'facebook' else '' }}"
+        data-platform="facebook"
+        role="listitem"
+      >
+        <span class="platform-brand-icon badge-fb">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M13.8 21v-7.8h2.6l.4-3h-3V8.3c0-.87.24-1.46 1.5-1.46h1.6V4.15c-.28-.04-1.23-.12-2.34-.12-2.32 0-3.9 1.42-3.9 4.02v2.15H8.1v3h2.56V21h3.14z" fill="#FFFFFF"/>
+          </svg>
+        </span>
+        <span class="platform-name">Facebook</span>
+      </a>
+
+      <a
+        href="/pinterest-video-downloader"
+        class="platform-item {{ 'active' if active_platform == 'pinterest' else '' }}"
+        data-platform="pinterest"
+        role="listitem"
+      >
+        <span class="platform-brand-icon badge-pin">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 2.5C6.75 2.5 3.5 6.02 3.5 9.85c0 1.78.98 3.98 2.55 4.68.24.11.37-.06.42-.24.04-.17.26-1.03.36-1.43.03-.13.02-.24-.09-.37-.53-.64-.95-1.8-.95-2.89 0-2.8 2.13-5.5 5.76-5.5 3.13 0 5.32 2.12 5.32 5.15 0 3.43-1.74 5.8-3.99 5.8-1.24 0-2.17-1.02-1.87-2.28.36-1.5 1.05-3.12 1.05-4.2 0-.97-.52-1.78-1.6-1.78-1.27 0-2.29 1.31-2.29 3.07 0 1.12.38 1.88.38 1.88l-1.52 6.45c-.38 1.61-.05 3.59-.02 3.79.02.11.15.14.21.05.09-.12 1.24-1.54 1.63-2.96l.66-2.46c.35.67 1.37 1.26 2.45 1.26 3.22 0 5.95-2.96 5.95-7.43 0-3.95-3.36-7.64-8-7.64z" fill="#FFFFFF"/>
+          </svg>
+        </span>
+        <span class="platform-name">Pinterest</span>
+      </a>
+
+      <a
+        href="/x-video-downloader"
+        class="platform-item {{ 'active' if active_platform == 'twitter' else '' }}"
+        data-platform="twitter"
+        role="listitem"
+      >
+        <span class="platform-brand-icon badge-x">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M17.5 4h2.7l-5.9 6.7L21.2 20h-5.4l-4.2-5.5L6.7 20H4l6.3-7.2L3.7 4h5.5l3.8 5 4.5-5zm-.9 14.4h1.5L8.4 5.5H6.8l9.8 12.9z" fill="#FFFFFF"/>
+          </svg>
+        </span>
+        <span class="platform-name">X</span>
+      </a>
+
+      <a
+        href="/youtube-shorts-downloader"
+        class="platform-item {{ 'active' if active_platform == 'shorts' else '' }}"
+        data-platform="shorts"
+        role="listitem"
+      >
+        <span class="platform-brand-icon badge-shorts">
+          <svg class="svg-shorts" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M16.95 10.65l-1.25-.53 1.25-.72a3.35 3.35 0 0 0-3.35-5.8L7.05 7.38a3.35 3.35 0 0 0 0 5.8l1.25.53-1.25.72a3.35 3.35 0 0 0 3.35 5.8l6.55-3.78a3.35 3.35 0 0 0 0-5.8z" fill="#FFFFFF"/>
+            <path d="M10.3 14.7V9.3L15 12l-4.7 2.7z" fill="#FF0000"/>
+          </svg>
+        </span>
+        <span class="platform-name">Shorts</span>
+      </a>
+    </div>
+    <p id="platform-hint" class="platform-hint hidden"></p>
+  </div>
+
+  <!-- Error Banner -->
+  <div id="state-error" class="state-error hidden" role="alert">
+    <div class="error-content">
+      <svg class="error-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm-.75-11.25a.75.75 0 011.5 0v4.5a.75.75 0 01-1.5 0v-4.5zm.75 7.5a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd" />
+      </svg>
+      <span id="error-message" class="error-message"></span>
+    </div>
+    <button type="button" id="error-dismiss-btn" class="error-dismiss-btn" aria-label="Dismiss error">&times;</button>
+  </div>
+
+  <!-- Fetching Info Spinner -->
+  <div id="state-fetching" class="state-fetching hidden" role="status">
+    <div class="spinner" aria-hidden="true"></div>
+    <p style="margin: 0; font-size: 14px;">Detecting platform &amp; fetching media details...</p>
+  </div>
+</section>
+
+<!-- "Also Try" Quick-Switch Strip -->
+{% set also_try_items = [
+  ("/youtube-mp3-converter", "YouTube to MP3"),
+  ("/youtube-mp4-downloader", "YouTube MP4"),
+  ("/instagram-video-downloader", "Instagram Reels"),
+  ("/tiktok-video-downloader", "TikTok"),
+  ("/pinterest-video-downloader", "Pinterest"),
+  ("/youtube-transcript-downloader", "Transcript"),
+  ("/youtube-playlist-length-calculator", "Playlist Calculator")
+] %}
+<nav class="also-try-bar" aria-label="Related Tools">
+  <span class="also-try-label">Also try:</span>
+  {% for href, label in also_try_items %}
+    {% if href != active_path %}
+      <a href="{{ href }}" class="also-try-link">{{ label }}</a>
+      {% if not loop.last %}<span class="also-try-sep" aria-hidden="true">&middot;</span>{% endif %}
+    {% endif %}
+  {% endfor %}
+</nav>
+
+<!-- Feature Trust Strip -->
+<section class="trust-strip" aria-label="SaveTube Highlights">
+  <div class="trust-strip-grid">
+    <div class="trust-item">
+      <span class="trust-icon violet" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>
+      </span>
+      <div>
+        <strong>HD Quality</strong>
+        <span>Up to 1080p MP4 &amp; 320kbps MP3</span>
+      </div>
+    </div>
+    <div class="trust-item">
+      <span class="trust-icon indigo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      </span>
+      <div>
+        <strong>Fast Download</strong>
+        <span>Multi-threaded extraction</span>
+      </div>
+    </div>
+    <div class="trust-item">
+      <span class="trust-icon emerald" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+      </span>
+      <div>
+        <strong>No Popups</strong>
+        <span>Clean, zero-redirect interface</span>
+      </div>
+    </div>
+    <div class="trust-item">
+      <span class="trust-icon amber" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 12h8M12 8v8"/></svg>
+      </span>
+      <div>
+        <strong>Any Format</strong>
+        <span>MP4, MP3, M4A, WAV, SRT, JPG</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Step 2: Adaptive Preview & Detail Card -->
+<section id="preview-section" class="card hidden" aria-live="polite" aria-label="Media Details & Quality">
+  <div class="detail-media-grid">
+    <div class="thumb-wrapper">
+      <img id="preview-thumbnail" class="preview-thumbnail" src="" alt="Media preview" />
+      <div id="thumb-play-overlay" class="thumb-play-overlay" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+      </div>
+      <span id="preview-duration-badge" class="thumb-duration-badge">0:00</span>
+    </div>
+
+    <div class="detail-meta-col">
+      <span id="preview-platform-badge" class="preview-platform-badge">YouTube Video</span>
+      <h2 id="preview-title" class="preview-title"></h2>
+      <p id="preview-uploader" class="preview-channel"></p>
+      <div class="meta-stats">
+        <span id="preview-views" class="meta-chip"></span>
+        <span id="preview-date" class="meta-chip"></span>
+      </div>
+      <div id="preview-tags" class="audio-format-row hidden"></div>
+      <div class="utility-actions">
+        <button type="button" id="copy-title-btn" class="btn-ghost">Copy Title</button>
+        <a id="download-thumb-btn" href="#" class="btn-ghost" download>Download Thumbnail</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Video & Audio Controls -->
+  <div id="video-audio-controls">
+    <div class="quality-grid">
+      <!-- Audio (MP3 / M4A / WAV) -->
+      <div class="quality-group-card active" id="group-audio">
+        <div class="quality-group-header">
+          <div>
+            <span class="format-title">Audio (MP3 / M4A / WAV)</span>
+            <span class="format-sub">MP3 universal, M4A for Apple, WAV lossless</span>
+          </div>
+          <label class="ios-switch" aria-label="Select Audio">
+            <input type="checkbox" id="switch-audio" checked />
+            <span class="ios-slider"></span>
+          </label>
+        </div>
+
+        <div id="audio-options-area">
+          <div class="audio-format-row" role="group" aria-label="Audio Format">
+            <button type="button" class="pill-tab audio-fmt-pill active" data-audio-fmt="mp3">MP3</button>
+            <button type="button" class="pill-tab audio-fmt-pill" data-audio-fmt="m4a">M4A</button>
+            <button type="button" class="pill-tab audio-fmt-pill" data-audio-fmt="wav">WAV</button>
+          </div>
+          <div id="audio-bitrate-pills" class="quality-pills"></div>
+        </div>
+      </div>
+
+      <!-- Video (MP4) -->
+      <div class="quality-group-card" id="group-mp4">
+        <div class="quality-group-header">
+          <div>
+            <span class="format-title">Video (MP4)</span>
+            <span class="format-sub">Merged HD video + audio</span>
+          </div>
+          <label class="ios-switch" aria-label="Select Video MP4">
+            <input type="checkbox" id="switch-mp4" />
+            <span class="ios-slider"></span>
+          </label>
+        </div>
+        <div id="mp4-pills" class="quality-pills hidden"></div>
+      </div>
+    </div>
+
+    <!-- Clickable Chapters -->
+    <div id="chapters-box" class="chapters-box hidden">
+      <p class="chapters-title">Video Chapters (Tap to auto-fill trim range)</p>
+      <div id="chapters-list" class="chapters-list"></div>
+    </div>
+
+    <!-- Optional Trim / Clip -->
+    <div class="trim-wrapper">
+      <button
+        type="button"
+        id="trim-toggle-btn"
+        class="trim-toggle-btn"
+        aria-expanded="{{ 'true' if auto_expand_trim else 'false' }}"
+        aria-controls="trim-panel"
+      >
+        <span>Trim Video / Audio (Optional)</span>
+        <span aria-hidden="true">&#9662;</span>
+      </button>
+      <div id="trim-panel" class="trim-panel {{ '' if auto_expand_trim else 'hidden' }}">
+        <div class="trim-field">
+          <label for="trim-start" class="trim-label">Start Time (MM:SS)</label>
+          <input type="text" id="trim-start" class="trim-input" placeholder="00:15" autocomplete="off" />
+        </div>
+        <div class="trim-field">
+          <label for="trim-end" class="trim-label">End Time (MM:SS)</label>
+          <input type="text" id="trim-end" class="trim-input" placeholder="01:30" autocomplete="off" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Progress -->
+    <div id="progress-section" class="progress-section hidden" role="status">
+      <div class="progress-header">
+        <span id="progress-status-text">Starting...</span>
+        <span id="progress-percent-text" class="progress-percent-text">0%</span>
+      </div>
+      <div class="progress-track">
+        <div id="progress-bar" class="progress-bar" style="width: 0%"></div>
+      </div>
+    </div>
+
+    <!-- Stacked Actions -->
+    <div class="stacked-actions">
+      <button type="button" id="start-convert-btn" class="btn-primary">
+        Download MP3 (192kbps)
+      </button>
+      <a id="download-file-btn" href="#" class="btn-primary hidden" download>
+        Download File
+      </a>
+      <button type="button" id="secondary-convert-btn" class="btn-secondary">
+        Convert to MP4
+      </button>
+    </div>
+  </div>
+
+  <!-- Static Image Download Controls -->
+  <div id="image-download-controls" class="stacked-actions hidden">
+    <a id="download-image-btn" href="#" class="btn-primary" download>
+      Download HD Image
+    </a>
+  </div>
+
+  <!-- Description Accordion -->
+  <div id="description-box" class="description-accordion hidden">
+    <button
+      type="button"
+      id="toggle-desc-btn"
+      class="accordion-header-btn"
+      aria-expanded="false"
+      aria-controls="description-content"
+    >
+      <span>Description (Show Full)</span>
+      <span aria-hidden="true">&#9662;</span>
+    </button>
+    <div id="description-content" class="description-content">
+      <div id="description-text" class="description-text collapsed"></div>
+      <div style="margin-top: 8px;">
+        <button type="button" id="copy-desc-btn" class="btn-ghost">Copy Description</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- My Downloads History -->
+<section id="history-section" class="card hidden" aria-labelledby="history-heading">
+  <div class="downloads-header">
+    <div>
+      <h2 id="history-heading" class="downloads-title">My Downloads</h2>
+      <p class="downloads-subtitle">Recent conversions saved on this device.</p>
+    </div>
+    <button type="button" id="clear-history-btn" class="btn-ghost">Clear History</button>
+  </div>
+
+  <div class="filter-pills" role="tablist" aria-label="Filter downloads">
+    <button type="button" class="pill-tab filter-pill active" data-filter="all" role="tab" aria-selected="true">All</button>
+    <button type="button" class="pill-tab filter-pill" data-filter="complete" role="tab" aria-selected="false">Complete</button>
+    <button type="button" class="pill-tab filter-pill" data-filter="failed" role="tab" aria-selected="false">Failed</button>
+  </div>
+
+  <div id="history-feed" class="history-feed"></div>
+  <p id="history-empty-filter" class="hidden" style="text-align: center; font-size: 13px; margin-top: 12px;">
+    No downloads match this filter.
+  </p>
+</section>
+
+<!-- Section A: Trust Micro-Badges & Freshness Signal -->
+<div class="trust-micro-row">
+  <span class="chip" style="cursor: default;">Free to Use</span>
+  <span class="chip" style="cursor: default;">No Login Required</span>
+  <span class="chip" style="cursor: default;">No Popups</span>
+  <span class="chip" style="cursor: default;">Direct to Device</span>
+  <span class="freshness-badge">Updated {{ current_month_year }}</span>
+</div>
+
+<!-- SEO / AEO / GEO Article Section -->
+<article class="card seo-article">
+  <h2>{{ seo_heading }}</h2>
+  <p class="direct-answer">{{ seo_direct_answer }}</p>
+
+  <!-- Section B: Interactive "How to Download" (Mobile vs Desktop Tabs) -->
+  <h3>{{ howto_heading | default("How to Download") }}</h3>
+  <div class="howto-tabs" role="tablist" aria-label="Device Instructions">
+    <button type="button" class="pill-tab howto-tab active" data-howto="mobile" role="tab" aria-selected="true">
+      On Mobile (Android &amp; iPhone)
+    </button>
+    <button type="button" class="pill-tab howto-tab" data-howto="desktop" role="tab" aria-selected="false">
+      On PC &amp; Mac
+    </button>
+  </div>
+  <div id="howto-panel-mobile" class="howto-panel">
+    <ol>
+      {% for step in (mobile_steps or howto_steps or []) %}
+      <li>{{ step }}</li>
+      {% endfor %}
+    </ol>
+  </div>
+  <div id="howto-panel-desktop" class="howto-panel hidden">
+    <ol>
+      {% for step in (desktop_steps or howto_steps or []) %}
+      <li>{{ step }}</li>
+      {% endfor %}
+    </ol>
+  </div>
+
+  <!-- Section C: Supported Devices Grid (5 Clean Cards) -->
+  <h3>Supported Devices &amp; Save Locations</h3>
+  <div class="devices-grid">
+    <div class="device-card">
+      <strong>iPhone &amp; iPad</strong>
+      <span>Safari / Chrome — saves to Files &rarr; Downloads</span>
+    </div>
+    <div class="device-card">
+      <strong>Android</strong>
+      <span>Chrome / Firefox — saves to Downloads / Gallery</span>
+    </div>
+    <div class="device-card">
+      <strong>Windows PC</strong>
+      <span>Chrome / Edge / Firefox — saves to Downloads folder</span>
+    </div>
+    <div class="device-card">
+      <strong>Mac</strong>
+      <span>Safari / Chrome / Firefox on macOS</span>
+    </div>
+    <div class="device-card">
+      <strong>Tablets &amp; Chromebooks</strong>
+      <span>Any modern browser, no app install needed</span>
+    </div>
+  </div>
+
+  <!-- Section D: Format & Quality Comparison Table -->
+  {% if comparison_mode == "audio" %}
+  <h3>Audio Bitrate &amp; Format Comparison</h3>
+  <div class="table-wrap">
+    <table class="comparison-table">
+      <thead>
+        <tr>
+          <th>Format / Bitrate</th>
+          <th>Quality Profile</th>
+          <th>Best For</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>MP3 320 kbps</strong></td>
+          <td>Best clarity</td>
+          <td>Headphones, studio monitors &amp; music libraries</td>
+        </tr>
+        <tr>
+          <td><strong>MP3 256 kbps</strong></td>
+          <td>Near-CD balance</td>
+          <td>High-quality listening with moderate file size</td>
+        </tr>
+        <tr>
+          <td><strong>MP3 192 kbps</strong></td>
+          <td>Standard everyday</td>
+          <td>Fast downloads, mobile playback &amp; podcasts</td>
+        </tr>
+        <tr>
+          <td><strong>MP3 128 kbps</strong></td>
+          <td>Compact mobile</td>
+          <td>Speech, lectures &amp; saving phone storage</td>
+        </tr>
+        <tr>
+          <td><strong>M4A (AAC)</strong></td>
+          <td>Apple-optimized</td>
+          <td>iPhone, iPad, iTunes &amp; macOS Music app</td>
+        </tr>
+        <tr>
+          <td><strong>WAV</strong></td>
+          <td>Uncompressed PCM</td>
+          <td>Video editors, DAWs &amp; lossless audio mixing</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <h3>Video Resolution &amp; Format Comparison</h3>
+  <div class="table-wrap">
+    <table class="comparison-table">
+      <thead>
+        <tr>
+          <th>Resolution / Format</th>
+          <th>Quality Profile</th>
+          <th>Recommended Use Case</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>1080p Full HD (MP4)</strong></td>
+          <td>Sharpest HD + merged audio</td>
+          <td>Desktop screens, smart TVs &amp; video editing</td>
+        </tr>
+        <tr>
+          <td><strong>720p HD (MP4)</strong></td>
+          <td>Balanced HD + merged audio</td>
+          <td>Fast mobile downloads &amp; crisp tablet playback</td>
+        </tr>
+        <tr>
+          <td><strong>480p SD (MP4)</strong></td>
+          <td>Standard definition</td>
+          <td>Saving mobile data while keeping clear visuals</td>
+        </tr>
+        <tr>
+          <td><strong>360p Compact (MP4)</strong></td>
+          <td>Lightweight video</td>
+          <td>Slow connections &amp; quick reference clips</td>
+        </tr>
+        <tr>
+          <td><strong>Audio-Only (MP3 / M4A / WAV)</strong></td>
+          <td>Up to 320 kbps / Lossless</td>
+          <td>Music, podcasts, Reels audio &amp; offline listening</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+
+  <!-- Section E: SaveTube vs. Other Converters -->
+  <h3>{{ app_name }} vs. Other Converters</h3>
+  <div class="table-wrap">
+    <table class="comparison-table">
+      <thead>
+        <tr>
+          <th>Feature</th>
+          <th>{{ app_name }}</th>
+          <th>Typical Online Converters</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Account / Login</strong></td>
+          <td>No sign-up required</td>
+          <td>Often requires account or limits downloads</td>
+        </tr>
+        <tr>
+          <td><strong>Ads &amp; Popups</strong></td>
+          <td>Clean, zero-popup interface</td>
+          <td>Redirects &amp; fake download buttons</td>
+        </tr>
+        <tr>
+          <td><strong>Software Needed</strong></td>
+          <td>100% browser-based (plus optional PWA)</td>
+          <td>Desktop installers or browser extensions</td>
+        </tr>
+        <tr>
+          <td><strong>Auto-Paste &amp; Link Cleaning</strong></td>
+          <td>Extracts URLs from captions automatically</td>
+          <td>Manual link editing required</td>
+        </tr>
+        <tr>
+          <td><strong>Privacy &amp; Storage</strong></td>
+          <td>Zero permanent server storage (auto-deleted temp files)</td>
+          <td>Unclear file retention</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Section G: Related Tools Cross-Linking Grid & Language Banner -->
+  <h3>More Free Tools You May Like</h3>
+  <div class="tools-grid">
+    <a href="/youtube-tag-extractor" class="tool-link-card">
+      <strong>YouTube Tag Extractor</strong>
+      <span>Reveal hidden video tags, channel stats &amp; copy as hashtags.</span>
+    </a>
+    <a href="/youtube-transcript-downloader" class="tool-link-card">
+      <strong>Transcript Downloader</strong>
+      <span>Extract clean plain-text transcripts or timed .SRT subtitles.</span>
+    </a>
+    <a href="/youtube-playlist-length-calculator" class="tool-link-card">
+      <strong>Playlist Length Calculator</strong>
+      <span>Calculate total watch time at 1x, 1.25x, 1.5x, 1.75x, and 2x speeds.</span>
+    </a>
+    <a href="/youtube-thumbnail-downloader" class="tool-link-card">
+      <strong>HD Thumbnail Grabber</strong>
+      <span>Download MaxRes 1280&times;720, SD, HQ &amp; MQ YouTube thumbnails.</span>
+    </a>
+    <a href="/youtube-mp3-cutter" class="tool-link-card">
+      <strong>YouTube MP3 Cutter</strong>
+      <span>Trim exact start and end timestamps into MP3 or M4A clips.</span>
+    </a>
+    <a href="/tools" class="tool-link-card">
+      <strong>Explore All 14 Tools</strong>
+      <span>Browse every video, audio, and creator utility on {{ app_name }}.</span>
+    </a>
+  </div>
+
+  <div class="lang-banner">
+    {% if html_lang == "hi" %}
+      <span>Use this tool in other languages:</span>
+      <a href="/" class="chip">English (EN)</a>
+    {% else %}
+      <span>Use this tool in other languages:</span>
+      <a href="/hi/" class="chip">हिन्दी (Hindi)</a>
+    {% endif %}
+  </div>
+</article>
+
+<!-- Section F: Expanded High-Intent FAQ Accordion -->
+{% if faqs %}
+<section id="faq" class="card seo-article" aria-labelledby="faq-section-heading">
+  <h2 id="faq-section-heading">Frequently Asked Questions</h2>
+  {% for faq in faqs %}
+  <details class="faq-details" {{ 'open' if loop.first else '' }}>
+    <summary>{{ faq.q }} <span aria-hidden="true">+</span></summary>
+    <p>{{ faq.a }}</p>
+  </details>
+  {% endfor %}
+</section>
+{% endif %}
+{% endblock %}

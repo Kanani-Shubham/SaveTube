@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="{{ html_lang | default('en') }}">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ page_title }}</title>
+  <meta name="description" content="{{ meta_description }}" />
+  <link rel="canonical" href="{{ canonical_url }}" />
+
+  {% if hreflang_links %}
+    {% for alt in hreflang_links %}
+  <link rel="alternate" hreflang="{{ alt.lang }}" href="{{ alt.url }}" />
+    {% endfor %}
+  {% endif %}
+
+  {% if gsc_verification_code %}
+  <meta name="google-site-verification" content="{{ gsc_verification_code }}" />
+  {% endif %}
+
+  <!-- Open Graph & Twitter/X Cards -->
+  <meta property="og:title" content="{{ page_title }}" />
+  <meta property="og:description" content="{{ meta_description }}" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="{{ canonical_url }}" />
+  <meta property="og:image" content="{{ app_domain }}/static/icon-512.png" />
+  <meta property="og:site_name" content="{{ app_name }}" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="{{ page_title }}" />
+  <meta name="twitter:description" content="{{ meta_description }}" />
+  <meta name="twitter:image" content="{{ app_domain }}/static/icon-512.png" />
+
+  <!-- PWA & Icons -->
+  <meta name="theme-color" content="#6D28D9" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
+  <link rel="apple-touch-icon" href="/static/icon-192.png" />
+
+  <!-- Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/static/style.css?v={{ asset_version | default('1') }}" />
+
+  {% if json_ld_blocks %}
+    {% for schema_json in json_ld_blocks %}
+  <script type="application/ld+json">{{ schema_json | safe }}</script>
+    {% endfor %}
+  {% endif %}
+
+  {% if ga4_measurement_id %}
+  <script async src="https://www.googletagmanager.com/gtag/js?id={{ ga4_measurement_id }}"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', '{{ ga4_measurement_id }}');
+  </script>
+  {% endif %}
+</head>
+<body>
+  <header class="site-header-bar">
+    <div class="header-inner">
+      <!-- Left: Brand -->
+      <a href="{{ '/hi/' if html_lang == 'hi' else '/' }}" class="brand-logo" aria-label="{{ app_name }} Home">
+        <span class="brand-badge" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 4v11" />
+            <path d="M7.5 11.5L12 16l4.5-4.5" />
+            <path d="M5 19.5h14" />
+          </svg>
+        </span>
+        <span class="brand-name">Save<span>Tube</span></span>
+      </a>
+
+      <!-- Center: Desktop Nav -->
+      <nav class="desktop-nav" aria-label="Primary Navigation">
+        <div class="mega-trigger-wrap" id="mega-trigger-wrap">
+          <button
+            type="button"
+            id="tools-mega-btn"
+            class="nav-link mega-trigger-btn"
+            aria-expanded="false"
+            aria-controls="mega-menu-panel"
+          >
+            <span>Tools</span>
+            <svg class="nav-chevron" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+            </svg>
+          </button>
+        </div>
+        <a href="/#faq" class="nav-link">FAQ</a>
+        <a href="/about" class="nav-link">About</a>
+      </nav>
+
+      <!-- Right: Language Switcher, History Counter & Mobile Hamburger -->
+      <div class="header-right-group">
+        <div class="lang-switch hide-mobile" aria-label="Language Switcher">
+          <a href="/" class="lang-opt {{ 'active' if html_lang != 'hi' else '' }}">EN</a>
+          <a href="/hi/" class="lang-opt {{ 'active' if html_lang == 'hi' else '' }}">हिंदी</a>
+        </div>
+
+        <button
+          type="button"
+          id="header-status-btn"
+          class="status-pill-btn"
+          title="My Downloads"
+          aria-label="Scroll to My Downloads"
+        >
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="header-history-count">0</span>
+        </button>
+
+        <button
+          type="button"
+          id="mobile-menu-btn"
+          class="mobile-menu-btn"
+          aria-expanded="false"
+          aria-controls="mobile-drawer"
+          aria-label="Open navigation menu"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <path d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Full-Width Desktop Mega Menu -->
+    <div id="mega-backdrop" class="mega-backdrop hidden" aria-hidden="true"></div>
+    <div id="mega-menu-panel" class="mega-menu-panel hidden" role="region" aria-label="Tools Mega Menu">
+      <div class="mega-menu-inner">
+        <!-- Column 1: Intro Panel -->
+        <div class="mega-col-intro">
+          <h2 class="mega-intro-title">Tools</h2>
+          <p class="mega-intro-desc">
+            Everything you need to download videos, extract audio, grab thumbnails, and pull transcripts—fast, free, and right in your browser.
+          </p>
+          <a href="/tools" class="mega-explore-cta">Explore all</a>
+        </div>
+
+        <!-- Column 2: Video Downloaders -->
+        <div class="mega-col">
+          <span class="mega-col-label">Video Downloaders</span>
+          <ul class="mega-link-list">
+            <li><a href="/youtube-mp4-downloader" class="mega-link">YouTube MP4 1080p</a></li>
+            <li><a href="/youtube-shorts-downloader" class="mega-link">YouTube Shorts</a></li>
+            <li><a href="/instagram-video-downloader" class="mega-link">Instagram Reels &amp; Video</a></li>
+            <li><a href="/tiktok-video-downloader" class="mega-link">TikTok Video &amp; Audio</a></li>
+            <li><a href="/facebook-video-downloader" class="mega-link">Facebook Video &amp; Reels</a></li>
+            <li><a href="/pinterest-video-downloader" class="mega-link">Pinterest Video &amp; Pins</a></li>
+            <li><a href="/x-video-downloader" class="mega-link">X (Twitter) Video</a></li>
+          </ul>
+        </div>
+
+        <!-- Column 3: Audio & Convert -->
+        <div class="mega-col">
+          <span class="mega-col-label">Audio &amp; Convert</span>
+          <ul class="mega-link-list">
+            <li><a href="/youtube-mp3-converter" class="mega-link">YouTube to MP3</a></li>
+            <li><a href="/instagram-reels-audio-downloader" class="mega-link">Instagram Reels Audio</a></li>
+            <li><a href="/youtube-mp3-cutter" class="mega-link">MP3 Cutter &amp; Ringtone</a></li>
+          </ul>
+        </div>
+
+        <!-- Column 4: Creator Tools -->
+        <div class="mega-col">
+          <span class="mega-col-label">Creator Tools</span>
+          <ul class="mega-link-list">
+            <li><a href="/youtube-tag-extractor" class="mega-link">YouTube Tag Extractor</a></li>
+            <li><a href="/youtube-transcript-downloader" class="mega-link">Transcript Downloader</a></li>
+            <li><a href="/youtube-playlist-length-calculator" class="mega-link">Playlist Length Calculator</a></li>
+            <li><a href="/youtube-thumbnail-downloader" class="mega-link">HD Thumbnail Grabber</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Slide-Down Drawer -->
+    <div id="mobile-drawer" class="mobile-drawer hidden" aria-label="Mobile Navigation">
+      <div class="mobile-drawer-inner">
+        <div class="mobile-drawer-top">
+          <div class="lang-switch" aria-label="Language Switcher">
+            <a href="/" class="lang-opt {{ 'active' if html_lang != 'hi' else '' }}">EN</a>
+            <a href="/hi/" class="lang-opt {{ 'active' if html_lang == 'hi' else '' }}">हिंदी</a>
+          </div>
+          <a href="/tools" class="mega-explore-cta">Explore all tools</a>
+        </div>
+
+        <div class="mobile-drawer-group">
+          <span class="mega-col-label">Video Downloaders</span>
+          <a href="/youtube-mp4-downloader" class="mobile-nav-item">YouTube MP4 1080p</a>
+          <a href="/youtube-shorts-downloader" class="mobile-nav-item">YouTube Shorts</a>
+          <a href="/instagram-video-downloader" class="mobile-nav-item">Instagram Reels &amp; Video</a>
+          <a href="/tiktok-video-downloader" class="mobile-nav-item">TikTok Video &amp; Audio</a>
+          <a href="/facebook-video-downloader" class="mobile-nav-item">Facebook Video &amp; Reels</a>
+          <a href="/pinterest-video-downloader" class="mobile-nav-item">Pinterest Video &amp; Pins</a>
+          <a href="/x-video-downloader" class="mobile-nav-item">X (Twitter) Video</a>
+        </div>
+
+        <div class="mobile-drawer-group">
+          <span class="mega-col-label">Audio &amp; Convert</span>
+          <a href="/youtube-mp3-converter" class="mobile-nav-item">YouTube to MP3</a>
+          <a href="/instagram-reels-audio-downloader" class="mobile-nav-item">Instagram Reels Audio</a>
+          <a href="/youtube-mp3-cutter" class="mobile-nav-item">MP3 Cutter &amp; Ringtone</a>
+        </div>
+
+        <div class="mobile-drawer-group">
+          <span class="mega-col-label">Creator Tools</span>
+          <a href="/youtube-tag-extractor" class="mobile-nav-item">YouTube Tag Extractor</a>
+          <a href="/youtube-transcript-downloader" class="mobile-nav-item">Transcript Downloader</a>
+          <a href="/youtube-playlist-length-calculator" class="mobile-nav-item">Playlist Length Calculator</a>
+          <a href="/youtube-thumbnail-downloader" class="mobile-nav-item">HD Thumbnail Grabber</a>
+        </div>
+
+        <div class="mobile-drawer-group">
+          <a href="/#faq" class="mobile-nav-item">FAQ</a>
+          <a href="/about" class="mobile-nav-item">About SaveTube</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-wrapper">
+    {% if breadcrumbs %}
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      {% for crumb in breadcrumbs %}
+        {% if not loop.last %}
+          <a href="{{ crumb.url }}">{{ crumb.name }}</a>
+          <span aria-hidden="true">/</span>
+        {% else %}
+          <span aria-current="page">{{ crumb.name }}</span>
+        {% endif %}
+      {% endfor %}
+    </nav>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-col">
+        <h3>{{ app_name }}</h3>
+        <p style="font-size: 13px; margin: 0 0 8px;">{{ app_tagline }}</p>
+        <span class="chip" style="cursor: default;">Clean, No-Popup Interface</span>
+      </div>
+
+      <div class="footer-col">
+        <h3>Creator Tools</h3>
+        <ul>
+          <li><a href="/tools">Explore All Tools</a></li>
+          <li><a href="/youtube-tag-extractor">YouTube Tag Extractor</a></li>
+          <li><a href="/youtube-transcript-downloader">Transcript Downloader</a></li>
+          <li><a href="/youtube-playlist-length-calculator">Playlist Length Calculator</a></li>
+          <li><a href="/youtube-thumbnail-downloader">HD Thumbnail Grabber</a></li>
+          <li><a href="/youtube-mp3-cutter">MP3 Cutter &amp; Ringtone</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h3>Downloaders</h3>
+        <ul>
+          <li><a href="/youtube-mp3-converter">YouTube to MP3</a></li>
+          <li><a href="/youtube-mp4-downloader">YouTube MP4 1080p</a></li>
+          <li><a href="/instagram-video-downloader">Instagram Downloader</a></li>
+          <li><a href="/instagram-reels-audio-downloader">Instagram Reels Audio</a></li>
+          <li><a href="/pinterest-video-downloader">Pinterest Downloader</a></li>
+          <li><a href="/facebook-video-downloader">Facebook Downloader</a></li>
+          <li><a href="/tiktok-video-downloader">TikTok Downloader</a></li>
+          <li><a href="/x-video-downloader">X Video Downloader</a></li>
+          <li><a href="/youtube-shorts-downloader">YouTube Shorts</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h3>Trust &amp; Legal</h3>
+        <ul>
+          <li><a href="/about">About {{ app_name }}</a></li>
+          <li><a href="/contact">Contact</a></li>
+          <li><a href="/privacy-policy">Privacy Policy</a></li>
+          <li><a href="/terms-of-service">Terms of Service</a></li>
+          <li><a href="/copyright-policy">Copyright Policy</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>&copy; 2026 {{ app_name }}. Independent utility — not affiliated with YouTube, Google, Meta, Pinterest, TikTok, or X.</span>
+    </div>
+  </footer>
+
+  <script defer src="/static/script.js?v={{ asset_version | default('1') }}"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/sw.js").catch(() => {});
+      });
+    }
+  </script>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

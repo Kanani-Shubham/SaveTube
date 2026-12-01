@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero-banner">
+  <span class="hero-eyebrow">14 Free Browser Tools</span>
+  <h1 class="hero-title">All SaveTube Tools</h1>
+  <p class="hero-subtitle">Everything you need to download videos, extract audio, grab thumbnails, and pull transcripts—fast, free, and right in your browser.</p>
+</section>
+
+<section class="card">
+  <div class="input-group">
+    <span class="input-link-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="7" />
+        <path d="M20 20l-3.5-3.5" />
+      </svg>
+    </span>
+    <input
+      type="search"
+      id="tools-filter-input"
+      class="url-input"
+      placeholder="Filter tools... (e.g. MP3, Instagram, Transcript, Shorts)"
+      autocomplete="off"
+    />
+  </div>
+
+  <div id="tools-directory-groups" style="margin-top: 24px; display: flex; flex-direction: column; gap: 28px;">
+    <div class="tool-dir-group">
+      <h2 style="margin: 0 0 12px; font-size: 16px;">Video Downloaders</h2>
+      <div class="tools-grid">
+        <a href="/youtube-mp4-downloader" class="tool-link-card" data-keywords="youtube mp4 1080p hd video">
+          <strong>YouTube MP4 1080p</strong>
+          <span>Download full HD 1080p and 720p MP4 videos with merged audio.</span>
+        </a>
+        <a href="/youtube-shorts-downloader" class="tool-link-card" data-keywords="youtube shorts vertical mp4">
+          <strong>YouTube Shorts</strong>
+          <span>Save vertical 9:16 YouTube Shorts in HD MP4 or MP3.</span>
+        </a>
+        <a href="/instagram-video-downloader" class="tool-link-card" data-keywords="instagram reels video photo post">
+          <strong>Instagram Reels &amp; Video</strong>
+          <span>Download public Instagram Reels, videos, and photo posts.</span>
+        </a>
+        <a href="/tiktok-video-downloader" class="tool-link-card" data-keywords="tiktok vm.tiktok video mp4">
+          <strong>TikTok Video &amp; Audio</strong>
+          <span>Save public TikTok videos and vm.tiktok.com short links.</span>
+        </a>
+        <a href="/facebook-video-downloader" class="tool-link-card" data-keywords="facebook watch reels fb.watch">
+          <strong>Facebook Video &amp; Reels</strong>
+          <span>Download public Facebook Watch videos and Reels in HD.</span>
+        </a>
+        <a href="/pinterest-video-downloader" class="tool-link-card" data-keywords="pinterest pin.it image pin video">
+          <strong>Pinterest Video &amp; Pins</strong>
+          <span>Save Pinterest video pins (MP4) and original HD image pins.</span>
+        </a>
+        <a href="/x-video-downloader" class="tool-link-card" data-keywords="x twitter t.co video gif">
+          <strong>X (Twitter) Video</strong>
+          <span>Download public X / Twitter post videos and t.co clips.</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="tool-dir-group">
+      <h2 style="margin: 0 0 12px; font-size: 16px;">Audio &amp; Convert</h2>
+      <div class="tools-grid">
+        <a href="/youtube-mp3-converter" class="tool-link-card" data-keywords="youtube mp3 m4a wav audio 320kbps">
+          <strong>YouTube to MP3</strong>
+          <span>Convert YouTube videos to 320kbps MP3, M4A, or lossless WAV.</span>
+        </a>
+        <a href="/instagram-reels-audio-downloader" class="tool-link-card" data-keywords="instagram reels audio mp3 sound">
+          <strong>Instagram Reels Audio</strong>
+          <span>Extract trending Instagram Reel soundtracks straight to MP3.</span>
+        </a>
+        <a href="/youtube-mp3-cutter" class="tool-link-card" data-keywords="mp3 cutter ringtone trim clip start end">
+          <strong>MP3 Cutter &amp; Ringtone</strong>
+          <span>Trim exact timestamps or chapters into custom MP3/M4A clips.</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="tool-dir-group">
+      <h2 style="margin: 0 0 12px; font-size: 16px;">Creator Tools</h2>
+      <div class="tools-grid">
+        <a href="/youtube-tag-extractor" class="tool-link-card" data-keywords="youtube tag extractor seo metadata hashtags">
+          <strong>YouTube Tag Extractor</strong>
+          <span>Reveal hidden video tags, category, and copy as hashtags.</span>
+        </a>
+        <a href="/youtube-transcript-downloader" class="tool-link-card" data-keywords="youtube transcript subtitle captions srt txt">
+          <strong>Transcript Downloader</strong>
+          <span>Pull clean text, timestamped notes, and timed .SRT subtitles.</span>
+        </a>
+        <a href="/youtube-playlist-length-calculator" class="tool-link-card" data-keywords="youtube playlist length calculator speed 1.5x 2x">
+          <strong>Playlist Length Calculator</strong>
+          <span>Calculate total watch time from 1x to 2x playback speed.</span>
+        </a>
+        <a href="/youtube-thumbnail-downloader" class="tool-link-card" data-keywords="youtube thumbnail grabber maxres 1280x720 jpg">
+          <strong>HD Thumbnail Grabber</strong>
+          <span>Download MaxRes 1280&times;720, SD, HQ, and MQ cover images.</span>
+        </a>
+      </div>
+    </div>
+  </div>
+  <p id="tools-no-match" class="hidden" style="text-align: center; margin-top: 16px; color: var(--text-muted);">
+    No tools match your search.
+  </p>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+(() => {
+  const input = document.getElementById("tools-filter-input");
+  const groups = document.querySelectorAll(".tool-dir-group");
+  const noMatch = document.getElementById("tools-no-match");
+
+  input.addEventListener("input", () => {
+    const q = input.value.trim().toLowerCase();
+    let totalVisible = 0;
+
+    groups.forEach((group) => {
+      const cards = group.querySelectorAll(".tool-link-card");
+      let groupVisible = 0;
+      cards.forEach((card) => {
+        const text = `${card.textContent} ${card.dataset.keywords || ""}`.toLowerCase();
+        const match = !q || text.includes(q);
+        card.classList.toggle("hidden", !match);
+        if (match) {
+          groupVisible += 1;
+          totalVisible += 1;
+        }
+      });
+      group.classList.toggle("hidden", groupVisible === 0);
+    });
+
+    noMatch.classList.toggle("hidden", totalVisible > 0);
+  });
+})();
+</script>
+{% endblock %}

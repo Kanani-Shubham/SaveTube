@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="card" style="text-align: center; padding: 48px 24px;">
+  <span class="hero-eyebrow">404 — Page Not Found</span>
+  <h1 class="hero-title" style="margin-top: 8px;">We couldn't find that page</h1>
+  <p class="hero-subtitle" style="margin-bottom: 24px;">
+    The link may have moved or expired. Jump back to {{ app_name }} to download videos, audio, or creator metadata.
+  </p>
+  <a href="/" class="btn-primary">Back to {{ app_name }} Home</a>
+</section>
+{% endblock %}

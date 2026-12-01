@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero-banner">
+  <span class="hero-eyebrow">Study &amp; Binge Planner</span>
+  <h1 class="hero-title">YouTube Playlist Length Calculator</h1>
+  <p class="hero-subtitle">Instantly calculate total playlist duration, average video length, and watch times from 1x to 2x speed.</p>
+</section>
+
+<section class="card">
+  <form id="tool-pl-form" novalidate>
+    <div class="label-row">
+      <label for="tool-pl-url" class="input-label">Paste a Public YouTube Playlist URL</label>
+    </div>
+    <div class="input-group">
+      <input type="url" id="tool-pl-url" class="url-input" placeholder="https://www.youtube.com/playlist?list=..." required />
+      <button type="button" class="btn-ghost paste-btn" title="Paste from clipboard">Paste</button>
+      <button type="button" class="clear-pill-btn" aria-label="Clear link" hidden>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+        <span>Clear</span>
+      </button>
+      <button type="submit" id="tool-pl-btn" class="btn-primary">Calculate</button>
+    </div>
+
+    <div class="trim-panel" style="margin-top: 12px;">
+      <div class="trim-field">
+        <label for="pl-start" class="trim-label">Start Video # (Optional)</label>
+        <input type="number" min="1" id="pl-start" class="trim-input" placeholder="1" />
+      </div>
+      <div class="trim-field">
+        <label for="pl-end" class="trim-label">End Video # (Optional)</label>
+        <input type="number" min="1" id="pl-end" class="trim-input" placeholder="All" />
+      </div>
+    </div>
+  </form>
+
+  <div id="tool-pl-error" class="state-error hidden" role="alert">
+    <span id="tool-pl-error-msg"></span>
+  </div>
+
+  <div id="tool-pl-loading" class="state-fetching hidden" role="status">
+    <div class="spinner" aria-hidden="true"></div>
+    <p style="margin: 0;">Calculating playlist watch time...</p>
+  </div>
+
+  <div id="tool-pl-result" class="hidden" style="margin-top: 20px;">
+    <h2 id="pl-title" style="margin: 0 0 4px; font-size: 17px;"></h2>
+    <p id="pl-meta" style="margin: 0; font-size: 13px; color: var(--text-muted);"></p>
+    <div id="pl-stats-grid" class="stats-grid"></div>
+  </div>
+</section>
+
+<article class="card seo-article">
+  <h2>How Does the YouTube Playlist Length Calculator Work?</h2>
+  <p class="direct-answer">
+    SaveTube uses flat playlist extraction to read every video duration in a public YouTube playlist in 1–2 seconds without downloading any media. It calculates the total runtime, average video length, custom start-to-end video ranges, and exact watch times at 1x, 1.25x, 1.5x, 1.75x, and 2x playback speeds.
+  </p>
+</article>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+(() => {
+  const form = document.getElementById("tool-pl-form");
+  const urlEl = document.getElementById("tool-pl-url");
+  const startEl = document.getElementById("pl-start");
+  const endEl = document.getElementById("pl-end");
+  const btn = document.getElementById("tool-pl-btn");
+  const errBox = document.getElementById("tool-pl-error");
+  const errMsg = document.getElementById("tool-pl-error-msg");
+  const loading = document.getElementById("tool-pl-loading");
+  const result = document.getElementById("tool-pl-result");
+  const titleEl = document.getElementById("pl-title");
+  const metaEl = document.getElementById("pl-meta");
+  const gridEl = document.getElementById("pl-stats-grid");
+
+  let cachedDurations = null;
+  let cachedTitle = "";
+  let cachedUploader = "";
+
+  function fmtDur(sec) {
+    const s = Math.max(0, Math.round(sec));
+    const h = Math.floor(s / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    const r = s % 60;
+    return h > 0 ? `${h}:${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}` : `${m}:${String(r).padStart(2, "0")}`;
+  }
+
+  function renderFromDurations() {
+    if (!cachedDurations) return;
+    const total = cachedDurations.length;
+    const sIdx = Math.max(1, parseInt(startEl.value || "1", 10) || 1);
+    const eIdx = Math.min(total, parseInt(endEl.value || String(total), 10) || total);
+    if (eIdx < sIdx) return;
+
+    const sliced = cachedDurations.slice(sIdx - 1, eIdx);
+    const sumSec = sliced.reduce((a, b) => a + b, 0);
+    const avgSec = sliced.length ? sumSec / sliced.length : 0;
+
+    titleEl.textContent = cachedTitle;
+    metaEl.textContent = `${cachedUploader} • Videos ${sIdx}–${eIdx} of ${total} • Avg: ${fmtDur(avgSec)}`;
+    gridEl.textContent = "";
+
+    const cards = [
+      { label: "Videos Counted", value: String(sliced.length) },
+      { label: "Average Length", value: fmtDur(avgSec) },
+      { label: "At 1x Speed", value: fmtDur(sumSec) },
+      { label: "At 1.25x Speed", value: fmtDur(sumSec / 1.25) },
+      { label: "At 1.5x Speed", value: fmtDur(sumSec / 1.5) },
+      { label: "At 1.75x Speed", value: fmtDur(sumSec / 1.75) },
+      { label: "At 2x Speed", value: fmtDur(sumSec / 2.0) }
+    ];
+
+    cards.forEach((c) => {
+      const box = document.createElement("div");
+      box.className = "stat-box";
+      const lbl = document.createElement("span");
+      lbl.className = "stat-box-label";
+      lbl.textContent = c.label;
+      const val = document.createElement("span");
+      val.className = "stat-box-value";
+      val.textContent = c.value;
+      box.appendChild(lbl);
+      box.appendChild(val);
+      gridEl.appendChild(box);
+    });
+  }
+
+  startEl.addEventListener("input", renderFromDurations);
+  endEl.addEventListener("input", renderFromDurations);
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const url = urlEl.value.trim();
+    if (!url) return;
+    errBox.classList.add("hidden");
+    result.classList.add("hidden");
+    loading.classList.remove("hidden");
+    btn.disabled = true;
+
+    try {
+      const resp = await fetch("/api/playlist-length", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          url,
+          start_index: startEl.value ? parseInt(startEl.value, 10) : null,
+          end_index: endEl.value ? parseInt(endEl.value, 10) : null
+        })
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) {
+        errMsg.textContent = data.detail || "Unable to calculate playlist length.";
+        errBox.classList.remove("hidden");
+        return;
+      }
+
+      cachedTitle = data.title;
+      cachedUploader = data.uploader;
+      cachedDurations = Array.isArray(data.durations) ? data.durations : null;
+
+      if (cachedDurations) {
+        renderFromDurations();
+      } else {
+        titleEl.textContent = data.title;
+        metaEl.textContent = `${data.uploader} • Videos ${data.start_index}–${data.end_index} of ${data.total_videos} • Avg: ${data.formatted_average}`;
+        gridEl.textContent = "";
+        [
+          { label: "Videos Counted", value: String(data.selected_videos) },
+          { label: "Average Length", value: data.formatted_average },
+          ...(data.speeds || []).map((s) => ({ label: `At ${s.speed} Speed`, value: s.duration }))
+        ].forEach((c) => {
+          const box = document.createElement("div");
+          box.className = "stat-box";
+          box.innerHTML = `<span class="stat-box-label">${c.label}</span><span class="stat-box-value">${c.value}</span>`;
+          gridEl.appendChild(box);
+        });
+      }
+      result.classList.remove("hidden");
+    } catch (_err) {
+      errMsg.textContent = "Network error. Please try again.";
+      errBox.classList.remove("hidden");
+    } finally {
+      loading.classList.add("hidden");
+      btn.disabled = false;
+    }
+  });
+})();
+</script>
+{% endblock %}

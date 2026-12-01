@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="card" style="text-align: center; padding: 48px 24px;">
+  <span class="hero-eyebrow">500 — Unexpected Error</span>
+  <h1 class="hero-title" style="margin-top: 8px;">Something went wrong</h1>
+  <p class="hero-subtitle" style="margin-bottom: 24px;">
+    We hit an unexpected server error while rendering this page. Please try again or return to the homepage.
+  </p>
+  <a href="/" class="btn-primary">Return to {{ app_name }}</a>
+</section>
+{% endblock %}

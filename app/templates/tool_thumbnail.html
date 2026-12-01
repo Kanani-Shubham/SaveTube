@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero-banner">
+  <span class="hero-eyebrow">High-Resolution Cover Art</span>
+  <h1 class="hero-title">YouTube HD Thumbnail Grabber</h1>
+  <p class="hero-subtitle">Preview and download MaxRes (1280&times;720), SD, HQ, and MQ thumbnails directly to your device.</p>
+</section>
+
+<section class="card">
+  <form id="tool-thumb-form" novalidate>
+    <div class="label-row">
+      <label for="tool-thumb-url" class="input-label">Paste a YouTube Video or Shorts URL</label>
+    </div>
+    <div class="input-group">
+      <input type="url" id="tool-thumb-url" class="url-input" placeholder="https://www.youtube.com/watch?v=..." required />
+      <button type="button" class="btn-ghost paste-btn" title="Paste from clipboard">Paste</button>
+      <button type="button" class="clear-pill-btn" aria-label="Clear link" hidden>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+        <span>Clear</span>
+      </button>
+      <button type="submit" id="tool-thumb-btn" class="btn-primary">Grab Thumbnails</button>
+    </div>
+  </form>
+
+  <div id="tool-thumb-error" class="state-error hidden" role="alert">
+    <span id="tool-thumb-error-msg"></span>
+  </div>
+
+  <div id="tool-thumb-loading" class="state-fetching hidden" role="status">
+    <div class="spinner" aria-hidden="true"></div>
+    <p style="margin: 0;">Fetching thumbnail resolutions...</p>
+  </div>
+
+  <div id="tool-thumb-result" class="hidden" style="margin-top: 20px;">
+    <h2 id="thumb-title" style="margin: 0 0 8px; font-size: 17px;"></h2>
+    <div id="thumb-grid" class="thumb-grid"></div>
+  </div>
+</section>
+
+<article class="card seo-article">
+  <h2>How Does the HD Thumbnail Grabber Work?</h2>
+  <p class="direct-answer">
+    SaveTube extracts every available thumbnail size from a public video—including 1280&times;720 MaxRes HD, 640&times;480 SD, 480&times;360 HQ, and 320&times;180 MQ—and streams the selected JPG or WebP image directly to your device's Downloads folder with zero watermarks.
+  </p>
+</article>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+(() => {
+  const form = document.getElementById("tool-thumb-form");
+  const urlEl = document.getElementById("tool-thumb-url");
+  const btn = document.getElementById("tool-thumb-btn");
+  const errBox = document.getElementById("tool-thumb-error");
+  const errMsg = document.getElementById("tool-thumb-error-msg");
+  const loading = document.getElementById("tool-thumb-loading");
+  const result = document.getElementById("tool-thumb-result");
+  const titleEl = document.getElementById("thumb-title");
+  const gridEl = document.getElementById("thumb-grid");
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const url = urlEl.value.trim();
+    if (!url) return;
+    errBox.classList.add("hidden");
+    result.classList.add("hidden");
+    loading.classList.remove("hidden");
+    btn.disabled = true;
+
+    try {
+      const resp = await fetch("/api/info", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url })
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) {
+        errMsg.textContent = data.detail || "Unable to fetch thumbnails.";
+        errBox.classList.remove("hidden");
+        return;
+      }
+
+      titleEl.textContent = data.title;
+      gridEl.textContent = "";
+      const options = data.thumbnail_options || [];
+      options.forEach((opt) => {
+        const card = document.createElement("div");
+        card.className = "thumb-card";
+
+        const img = document.createElement("img");
+        img.src = opt.url;
+        img.alt = `${data.title} - ${opt.label}`;
+        img.loading = "lazy";
+        img.addEventListener("error", () => {
+          card.classList.add("hidden");
+        });
+
+        const meta = document.createElement("div");
+        meta.style.display = "flex";
+        meta.style.justifyContent = "space-between";
+        meta.style.fontSize = "13px";
+        meta.innerHTML = `<strong>${opt.label}</strong><span>${opt.resolution}</span>`;
+
+        const dl = document.createElement("a");
+        dl.className = "btn-primary";
+        dl.href = `/api/download-image?url=${encodeURIComponent(opt.url)}&title=${encodeURIComponent(data.title)}_${encodeURIComponent(opt.label)}`;
+        dl.setAttribute("download", "");
+        dl.textContent = `Download ${opt.label}`;
+
+        card.appendChild(img);
+        card.appendChild(meta);
+        card.appendChild(dl);
+        gridEl.appendChild(card);
+      });
+
+      result.classList.remove("hidden");
+    } catch (_err) {
+      errMsg.textContent = "Network error. Please try again.";
+      errBox.classList.remove("hidden");
+    } finally {
+      loading.classList.add("hidden");
+      btn.disabled = false;
+    }
+  });
+})();
+</script>
+{% endblock %}
