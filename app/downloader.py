@@ -192,7 +192,7 @@ def sanitize_filename(title: str, max_length: int = 120) -> str:
     cleaned = re.sub(r'[\x00-\x1f\x7f<>:"/\\|?*]+', "", title or "")
     cleaned = re.sub(r"\s+", " ", cleaned).strip(" .")
     if not cleaned:
-        return "savetub_media"
+        return "featchbox_media"
     return cleaned[:max_length].rstrip(" .")
 
 
@@ -830,7 +830,7 @@ def convert_media(
         delete_download_artifacts(file_id, downloads_dir)
         raise MediaConversionError("Conversion finished, but output file was not found.")
 
-    title = str(info.get("title") or "SaveTub Media").strip()
+    title = str(info.get("title") or "FeatchBox Media").strip()
     thumbnail = _select_best_thumbnail(info)
     duration = format_duration(info.get("duration"))
     actual_ext = output_path.suffix.lstrip(".") or media_format

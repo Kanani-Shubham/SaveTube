@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  const HISTORY_STORAGE_KEY = "savetub_recent_downloads";
+  const HISTORY_STORAGE_KEY = "featchbox_recent_downloads";
   const MAX_HISTORY_ITEMS = 15;
 
   // Global Header Elements (present on all pages via base.html)
@@ -950,7 +950,7 @@
         meta.className = "history-meta";
         const titleP = document.createElement("p");
         titleP.className = "history-item-title";
-        titleP.textContent = item.title || "SaveTube Media";
+        titleP.textContent = item.title || "FeatchBox Media";
 
         const subP = document.createElement("p");
         subP.className = "history-item-sub";

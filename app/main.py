@@ -1,4 +1,4 @@
-"""FastAPI application for SaveTube Multi-Platform Media Downloader & Creator Tools."""
+"""FastAPI application for FeatchBox Multi-Platform Media Downloader & Creator Tools."""
 
 from __future__ import annotations
 
@@ -232,7 +232,7 @@ def _build_content_disposition(filename: str) -> str:
     ascii_fallback = filename.encode("ascii", "ignore").decode("ascii").strip()
     if not ascii_fallback or ascii_fallback.startswith("."):
         ext = Path(filename).suffix or ""
-        ascii_fallback = f"savetube_media{ext}"
+        ascii_fallback = f"featchbox_media{ext}"
     ascii_fallback = ascii_fallback.replace('"', "")
     utf8_encoded = quote(filename, safe="")
     return f'attachment; filename="{ascii_fallback}"; filename*=UTF-8\'\'{utf8_encoded}'
@@ -773,7 +773,7 @@ async def _stream_remote_image(url: str, title: str, suffix: str = "") -> Stream
 @app.get("/api/download-image")
 async def download_image(
     url: str = Query(..., min_length=1),
-    title: str = Query(default="savetube_image"),
+    title: str = Query(default="featchbox_image"),
 ) -> StreamingResponse:
     return await _stream_remote_image(url, title)
 

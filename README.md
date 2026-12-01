@@ -1,4 +1,4 @@
-# SaveTub — Universal Multi-Platform Media Downloader
+# FeatchBox — Universal Multi-Platform Media Downloader
 
 A self-hosted, multi-platform auto-detect media downloader built with **FastAPI**, **yt-dlp**, **FFmpeg**, **httpx**, and **BeautifulSoup4** with a purple-and-white mobile-first UI.
 

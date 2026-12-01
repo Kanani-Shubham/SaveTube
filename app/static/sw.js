@@ -1,4 +1,4 @@
-const CACHE_NAME = "savetube-shell-v2";
+const CACHE_NAME = "featchbox-shell-v2";
 const SHELL_ASSETS = [
   "/static/style.css",
   "/static/script.js",
