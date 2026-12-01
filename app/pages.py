@@ -79,6 +79,7 @@ def _homepage_schemas(faqs: list[dict[str, str]], steps: list[str]) -> list[str]
             "@context": "https://schema.org",
             "@type": "WebSite",
             "name": APP_NAME,
+            "alternateName": [f"{APP_NAME} Video Downloader", f"{APP_NAME} YT MP3"],
             "url": APP_DOMAIN,
             "description": APP_TAGLINE,
         },
@@ -185,8 +186,8 @@ HOME_STEPS = [
 
 DOWNLOADER_PAGES: dict[str, dict[str, Any]] = {
     "/": {
-        "page_title": f"{APP_NAME} — YouTube Video Downloader & Multi-Platform Media Tools",
-        "meta_description": "Clean, no-popup YouTube video downloader and multi-platform media utility. Save MP4 1080p, MP3, M4A, WAV, Instagram Reels, and Pinterest Pins directly to your device.",
+        "page_title": f"{APP_NAME} — All In One Video Downloader & YT MP3 Download Tool",
+        "meta_description": f"{APP_NAME} is a clean, no-popup all-in-one video downloader and YT MP3 download tool. Save 1080p MP4, 320kbps MP3, M4A, WAV, Instagram Reels, TikTok, and Pinterest Pins directly.",
         "canonical_path": "/",
         "html_lang": "en",
         "hreflang_links": [
@@ -194,13 +195,13 @@ DOWNLOADER_PAGES: dict[str, dict[str, Any]] = {
             {"lang": "hi", "url": f"{APP_DOMAIN}/hi/"},
             {"lang": "x-default", "url": f"{APP_DOMAIN}/"},
         ],
-        "h1_title": "YouTube & Multi-Platform Video Downloader",
-        "subtitle": "Download HD MP4 videos, MP3/M4A/WAV audio, Reels, and Pins with zero popups.",
+        "h1_title": f"{APP_NAME} — All In One Video Downloader",
+        "subtitle": "Fast YT MP3 download, 1080p MP4 videos, Instagram Reels, TikTok & Pinterest Pins with zero popups.",
         "default_format": "mp3",
         "comparison_mode": "video",
         "auto_expand_trim": False,
-        "seo_heading": "How FeatchBox Works Across Platforms",
-        "seo_direct_answer": "FeatchBox is a fast, ad-free web downloader powered by yt-dlp and FFmpeg. Paste any public link from YouTube, Instagram, Facebook, Pinterest, TikTok, or X to preview metadata, select MP4 resolution or MP3/M4A/WAV audio quality, and save directly to your device.",
+        "seo_heading": f"Why {APP_NAME} Is a Clean All-In-One Video Downloader & YT MP3 Tool",
+        "seo_direct_answer": f"{APP_NAME} is a fast, ad-free all-in-one video downloader and YT MP3 download utility powered by yt-dlp and FFmpeg. Paste any public link from YouTube, Instagram, Facebook, Pinterest, TikTok, or X to preview metadata, select 1080p MP4 or 320kbps MP3/M4A/WAV, and save directly to your device.",
         "mobile_steps": _default_mobile_steps("YouTube or social media"),
         "desktop_steps": _default_desktop_steps("YouTube or social media"),
         "howto_steps": HOME_STEPS,
