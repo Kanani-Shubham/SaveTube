@@ -23,7 +23,7 @@ from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, Field
 
 from app.cache import info_cache, playlist_cache, transcript_cache
-from app.config import APP_DOMAIN, APP_NAME, APP_TAGLINE, get_brand_context
+from app.config import APP_DOMAIN, APP_NAME, APP_TAGLINE, BASE_DIR, get_brand_context
 from app.detector import (
     DESKTOP_USER_AGENT,
     UnsupportedURLError,
@@ -292,6 +292,11 @@ async def _run_conversion_task(
 @app.get("/favicon.ico", include_in_schema=False)
 async def favicon() -> FileResponse:
     return FileResponse(STATIC_DIR / "favicon.svg", media_type="image/svg+xml")
+
+
+@app.get("/google916f6c497417c2af.html", include_in_schema=False)
+async def google_site_verification() -> FileResponse:
+    return FileResponse(BASE_DIR / "google916f6c497417c2af.html", media_type="text/html")
 
 
 @app.get("/manifest.json", include_in_schema=False)
